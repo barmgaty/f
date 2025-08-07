@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <title>🏃‍♂️فضائي</title>
+  <link rel="icon" href="555.jpg" type="image/png">
+  <link rel="apple-touch-icon" href="88.jpg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <style>
+  
+  
+    /* [نفس تنسيقات CSS كما في النسخة الأصلية دون تغيير] */
+    /* تم الإبقاء على التصميم كما هو */
+    /* يمكنك نسخه من كودك السابق أو طلب نسخة جديدة إذا أردت تبسيطه */
+
+    body {
+      background-color: #111;
+      color: #fff;
+      font-family: Tahoma;
+      text-align: center;
+      margin: 0;
+      padding: 100px;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin: 0 0 20px 0;
+    }
+
+    #game {
+      position: relative;
+      width: calc(100vw - 200px);
+      height: calc(100vh - 200px);
+      margin: 0 auto;
+      background: radial-gradient(ellipse at center, #000022 0%, #000000 100%);
+      border: 3px solid #555;
+      overflow: hidden;
+      border-radius: 10px;
+      user-select: none;
+    }
+
+    #space-bg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .player {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      width: 100px;
+      height: 100px;
+      background-image: url('https://png.pngtree.com/png-clipart/20240313/original/pngtree-spaceman-toy-flat-element-toys-element-png-image_14579679.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      transform: translateX(-50%);
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .bullet, .side-bullet {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle at center, #ff0000, #aa0000);
+      box-shadow: 0 0 10px 3px orange;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    #score-container {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      gap: 20px;
+      font-size: 1.2em;
+      background: rgba(0,0,0,0.5);
+      padding: 5px 15px;
+      border-radius: 10px;
+      user-select: none;
+      z-index: 20;
+    }
+
+    #score, #total-score {
+      color: #fff;
+    }
+
+    #high-score {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 1.2em;
+      color: gold;
+      background: rgba(0,0,0,0.5);
+      padding: 5px 15px;
+      border-radius: 10px;
+      user-select: none;
+      z-index: 20;
+    }
+
+    #game-over {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2em;
+      color: red;
+      pointer-events: none;
+      user-select: none;
+      z-index: 30;
+    }
+
+    #top-controls {
+      position: absolute;
+      top: 60px;
+      right: 10px;
+      display: flex;
+      gap: 10px;
+      user-select: none;
+      z-index: 20;
+    }
+
+    #top-controls button {
+      background-color: #0099ff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 1.1em;
+      color: white;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #arrow-controls {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      user-select: none;
+      z-index: 20;
+    }
+
+    .arrow-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .arrow-btn {
+      background-color: #555;
+      border-radius: 6px;
+      width: 50px;
+      height: 50px;
+      font-size: 1.5em;
+      color: white;
+      cursor: pointer;
+      user-select: none;
+      border: none;
+    }
+
+    .arrow-btn:active {
+      background-color: #0099ff;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🏃‍♂️ لعبة الطيران والهروب</h1>
+
+<audio id="bg-music" autoplay loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-scifi.mp3" type="audio/mpeg" />
+</audio>
+
+<div id="game">
+  <canvas id="space-bg"></canvas>
+  <div class="player" id="player"></div>
+
+  <div id="score-container">
+    <div id="score">النقاط: 0</div>
+    <div id="total-score">إجمالي النقاط: 0</div>
+  </div>
+
+  <div id="high-score">🔥 أعلى نتيجة: 0</div>
+  <div id="game-over"></div>
+
+  <div id="top-controls">
+    <button id="pause">⏸ إيقاف</button>
+    <button id="restart">🔁 إعادة اللعب</button>
+  </div>
+
+  <div id="arrow-controls">
+    <div class="arrow-row">
+      <button id="up" class="arrow-btn">⬆️</button>
+    </div>
+    <div class="arrow-row">
+      <button id="left" class="arrow-btn">⬅️</button>
+      <button id="down" class="arrow-btn">⬇️</button>
+      <button id="right" class="arrow-btn">➡️</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // === إعداد الخلفية ===
+  const canvas = document.getElementById('space-bg');
+  const ctx = canvas.getContext('2d');
+  const game = document.getElementById('game');
+  function resizeCanvas() {
+    canvas.width = game.clientWidth;
+    canvas.height = game.clientHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  const stars = [], planets = [];
+  for (let i = 0; i < 100; i++) {
+    stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, radius: Math.random() * 1.2 + 0.5, alpha: Math.random(), flickerSpeed: Math.random() * 0.05 + 0.01, flickerPhase: Math.random() * Math.PI * 2 });
+  }
+  for (let i = 0; i < 7; i++) {
+    planets.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, radius: Math.random() * 20 + 10, color: `hsl(${Math.random() * 160 + 200}, 60%, 60%)`, speedX: Math.random() * 0.4 - 0.2, speedY: Math.random() * 0.2 - 0.1 });
+  }
+  function drawStars() {
+    stars.forEach(s => {
+      s.alpha += s.flickerSpeed * (Math.sin(s.flickerPhase) > 0 ? 1 : -1);
+      s.flickerPhase += s.flickerSpeed;
+      s.alpha = Math.max(0.2, Math.min(1, s.alpha));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,215,0,${s.alpha})`;
+      ctx.shadowColor = 'rgba(255, 215, 0, 0.8)';
+      ctx.shadowBlur = 8;
+      ctx.fill();
+    });
+  }
+  function drawPlanets() {
+    planets.forEach(p => {
+      p.x += p.speedX;
+      p.y += p.speedY;
+      if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+      const grad = ctx.createRadialGradient(p.x, p.y, p.radius * 0.3, p.x, p.y, p.radius);
+      grad.addColorStop(0, p.color);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    });
+  }
+  function animateBackground() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let gradient = ctx.createRadialGradient(canvas.width/2, canvas.height/2, canvas.width/6, canvas.width/2, canvas.height/2, canvas.width);
+    gradient.addColorStop(0, '#000022');
+    gradient.addColorStop(1, '#000000');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawStars();
+    drawPlanets();
+    requestAnimationFrame(animateBackground);
+  }
+  animateBackground();
+
+  // === الكود المنطقي للعبة ===
+  const player = document.getElementById("player");
+  const scoreElement = document.getElementById("score");
+  const totalScoreElement = document.getElementById("total-score");
+  const highScoreElement = document.getElementById("high-score");
+  const gameOverText = document.getElementById("game-over");
+  const pauseBtn = document.getElementById("pause");
+  const restartBtn = document.getElementById("restart");
+  const bgMusic = document.getElementById("bg-music");
+
+  let playerX = game.clientWidth / 2 - 50;
+  let playerY = game.clientHeight - 120;
+  let speed = 8;
+  let gamePaused = false;
+  let gameOver = false;
+  let moveLeft = false, moveRight = false, moveUp = false, moveDown = false;
+  let score = 0, totalScore = 0, highScore = 0;
+  const bullets = [], sideBullets = [];
+
+  function createBullet() {
+    const b = document.createElement("div");
+    b.className = "bullet";
+    b.style.left = playerX + 40 + "px";
+    b.style.top = playerY - 20 + "px";
+    game.appendChild(b);
+    bullets.push(b);
+  }
+
+  function createSideBullet() {
+    const sb = document.createElement("div");
+    sb.className = "side-bullet";
+    sb.style.left = "-20px";
+    sb.style.top = Math.random() * (game.clientHeight - 20) + "px";
+    game.appendChild(sb);
+    sideBullets.push(sb);
+  }
+
+  function createTopBullet() {
+    const tb = document.createElement("div");
+    tb.className = "side-bullet";
+    tb.style.left = Math.random() * (game.clientWidth - 20) + "px";
+    tb.style.top = "-20px";
+    game.appendChild(tb);
+    sideBullets.push(tb);
+  }
+
+  function updateBullets() {
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      let top = parseFloat(b.style.top);
+      b.style.top = (top - 12) + "px";
+      if (top < -20) {
+        b.remove();
+        bullets.splice(i, 1);
+        continue;
+      }
+      for (let j = sideBullets.length - 1; j >= 0; j--) {
+        const sb = sideBullets[j];
+        if (checkCollision(b, sb)) {
+          b.remove(); sb.remove();
+          bullets.splice(i, 1);
+          sideBullets.splice(j, 1);
+          score += 10;
+          totalScore += 10;
+          updateScore();
+          break;
+        }
+      }
+    }
+
+    for (let i = sideBullets.length - 1; i >= 0; i--) {
+      const sb = sideBullets[i];
+      let left = parseFloat(sb.style.left);
+      let top = parseFloat(sb.style.top);
+      if (top < 0) {
+        top += 8;
+        sb.style.top = top + "px";
+        if (top > game.clientHeight) {
+          sb.remove();
+          sideBullets.splice(i, 1);
+          continue;
+        }
+      } else if (left < 0) {
+        left += 8;
+        sb.style.left = left + "px";
+        if (left > game.clientWidth) {
+          sb.remove();
+          sideBullets.splice(i, 1);
+          continue;
+        }
+      } else {
+        top += 8;
+        sb.style.top = top + "px";
+        if (top > game.clientHeight) {
+          sb.remove();
+          sideBullets.splice(i, 1);
+          continue;
+        }
+      }
+      if (checkCollision(sb, player)) {
+        endGame();
+      }
+    }
+  }
+
+  function checkCollision(a, b) {
+    const r1 = a.getBoundingClientRect();
+    const r2 = b.getBoundingClientRect();
+    return !(r1.top > r2.bottom || r1.bottom < r2.top || r1.right < r2.left || r1.left > r2.right);
+  }
+
+  function updateScore() {
+    scoreElement.textContent = "النقاط: " + score;
+    totalScoreElement.textContent = "إجمالي النقاط: " + totalScore;
+    if (totalScore > highScore) {
+      highScore = totalScore;
+      highScoreElement.textContent = "🔥 أعلى نتيجة: " + highScore;
+    }
+  }
+
+  function endGame() {
+    gameOver = true;
+    gameOverText.textContent = "انتهت اللعبة! 😢";
+    pauseBtn.disabled = true;
+    bgMusic.pause();
+
+    // ✅ إعادة التشغيل تلقائيًا بعد 3 ثوانٍ
+    setTimeout(() => {
+      restartGame();
+      gameLoop();
+    }, 3000);
+  }
+
+  function restartGame() {
+    gameOver = false;
+    pauseBtn.disabled = false;
+    score = 0;
+    updateScore();
+    gameOverText.textContent = "";
+    playerX = game.clientWidth / 2 - 50;
+    playerY = game.clientHeight - 120;
+    player.style.left = playerX + "px";
+    player.style.top = playerY + "px";
+    bullets.forEach(b => b.remove());
+    bullets.length = 0;
+    sideBullets.forEach(sb => sb.remove());
+    sideBullets.length = 0;
+    bgMusic.play();
+  }
+
+  function movePlayer() {
+    if (moveLeft && playerX > 0) playerX -= speed;
+    if (moveRight && playerX < game.clientWidth - 100) playerX += speed;
+    if (moveUp && playerY > 0) playerY -= speed;
+    if (moveDown && playerY < game.clientHeight - 100) playerY += speed;
+    player.style.left = playerX + "px";
+    player.style.top = playerY + "px";
+  }
+
+  window.addEventListener("keydown", e => {
+    if (gameOver) return;
+    switch (e.key) {
+      case "ArrowLeft": moveLeft = true; break;
+      case "ArrowRight": moveRight = true; break;
+      case "ArrowUp": moveUp = true; break;
+      case "ArrowDown": moveDown = true; break;
+      case " ": createBullet(); break;
+    }
+  });
+
+  window.addEventListener("keyup", e => {
+    switch (e.key) {
+      case "ArrowLeft": moveLeft = false; break;
+      case "ArrowRight": moveRight = false; break;
+      case "ArrowUp": moveUp = false; break;
+      case "ArrowDown": moveDown = false; break;
+    }
+  });
+
+  // أزرار لمس
+  document.getElementById("left").onmousedown = () => moveLeft = true;
+  document.getElementById("left").onmouseup = () => moveLeft = false;
+  document.getElementById("right").onmousedown = () => moveRight = true;
+  document.getElementById("right").onmouseup = () => moveRight = false;
+  document.getElementById("up").onmousedown = () => moveUp = true;
+  document.getElementById("up").onmouseup = () => moveUp = false;
+  document.getElementById("down").onmousedown = () => moveDown = true;
+  document.getElementById("down").onmouseup = () => moveDown = false;
+
+  pauseBtn.addEventListener("click", () => {
+    gamePaused = !gamePaused;
+    pauseBtn.textContent = gamePaused ? "▶️ استمرار" : "⏸ إيقاف";
+    if (!gamePaused) gameLoop();
+    else bgMusic.pause();
+  });
+
+  restartBtn.addEventListener("click", () => {
+    restartGame();
+    if (gamePaused) {
+      gamePaused = false;
+      pauseBtn.textContent = "⏸ إيقاف";
+      gameLoop();
+    }
+  });
+
+  // ✅ تكثيف الكرات: توليد 2 من كل نوع كل 700ms
+  setInterval(() => {
+    if (!gamePaused && !gameOver) {
+      for (let i = 0; i < 2; i++) {
+        createSideBullet();
+        createTopBullet();
+      }
+    }
+  }, 700);
+
+  function gameLoop() {
+    if (gamePaused || gameOver) return;
+    movePlayer();
+    updateBullets();
+    requestAnimationFrame(gameLoop);
+  }
+
+  restartGame();
+  gameLoop();
+</script>
+
+</body>
+</html>
